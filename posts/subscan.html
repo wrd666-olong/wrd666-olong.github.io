@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>SubScan 子域名信息收集台 - olong的博客</title>
+<style>
+  :root {
+    --bg: #f4f8ff; --fg: #334155; --muted: #7a8ba6; --accent: #3b82f6;
+    --accent2: #38bdf8; --card: #ffffff; --border: #dbeafe;
+    --shadow: 0 12px 30px rgba(59, 130, 246, .16);
+  }
+  [data-theme="dark"] {
+    --bg: #0f172a; --fg: #e2e8f0; --muted: #94a3b8; --accent: #60a5fa;
+    --accent2: #818cf8; --card: #1e293b; --border: #334155;
+    --shadow: 0 12px 30px rgba(0, 0, 0, .4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.78; transition: background .3s, color .3s;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 20px;
+    background: var(--card); border-bottom: 1px solid var(--border);
+  }
+  .back {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--accent); text-decoration: none;
+    font-size: .9rem; font-weight: 600; white-space: nowrap;
+  }
+  .back:hover { text-decoration: underline; }
+  .theme-btn {
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--bg);
+    color: var(--fg); cursor: pointer; font-size: .95rem; margin-left: auto;
+  }
+  .theme-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+  .wrap { width: 100%; max-width: 900px; margin: 0 auto; padding: 32px clamp(16px, 3vw, 40px) 60px; }
+  h1 { font-size: 1.7rem; line-height: 1.35; }
+  .meta { color: var(--muted); font-size: .84rem; margin: 10px 0 24px; }
+  h2 {
+    font-size: 1.2rem; margin: 34px 0 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  h2::before {
+    content: ""; width: 4px; height: 1em; border-radius: 2px;
+    background: linear-gradient(var(--accent), var(--accent2));
+  }
+  h3 { font-size: 1.02rem; margin: 20px 0 8px; }
+  p { margin: .7em 0; }
+  ul, ol { margin: .7em 0 .7em 1.4em; }
+  li { margin: .3em 0; }
+  strong { color: var(--fg); }
+  code {
+    background: rgba(59, 130, 246, .1); color: var(--accent);
+    border-radius: 5px; padding: 1px 6px; font-size: .88em;
+  }
+  pre {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px; overflow: auto;
+    margin: 12px 0; font-size: .86rem; line-height: 1.6;
+  }
+  pre code { background: none; color: var(--fg); padding: 0; }
+  table {
+    width: 100%; border-collapse: collapse; margin: 14px 0;
+    font-size: .88rem;
+  }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: rgba(59, 130, 246, .07); font-weight: 700; }
+  blockquote {
+    border-left: 4px solid var(--accent);
+    background: rgba(59, 130, 246, .06);
+    padding: 10px 14px; border-radius: 8px; margin: 14px 0;
+    color: var(--muted); font-size: .9rem;
+  }
+  .lead {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px 18px; margin-bottom: 6px;
+    font-size: .94rem;
+  }
+  .dl {
+    margin-top: 40px; padding: 22px;
+    background: var(--card); border: 1px dashed var(--border);
+    border-radius: 14px; text-align: center;
+  }
+  .dl-title { font-weight: 800; }
+  .dl-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin: 14px 0 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff; text-decoration: none;
+    padding: 12px 26px; border-radius: 12px;
+    font-weight: 700; font-size: .95rem;
+    box-shadow: 0 8px 20px rgba(59, 130, 246, .28);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .dl-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(59, 130, 246, .36); }
+  .dl-note { color: var(--muted); font-size: .82rem; line-height: 1.7; }
+  footer { padding: 24px 0 8px; color: var(--muted); font-size: .8rem; text-align: center; }
+  @media (max-width: 520px) {
+    h1 { font-size: 1.4rem; }
+    table { font-size: .82rem; }
+    th, td { padding: 6px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="back" href="/">← 返回主页</a>
+  <span style="color:var(--muted)">›</span>
+  <a class="back" href="/module.html?m=tools">工具</a>
+  <button class="theme-btn" id="themeBtn" type="button" title="切换主题" aria-label="切换主题">🌙</button>
+</div>
+
+<main class="wrap">
+  <article>
+    <h1>olong-SubScan · 子域名信息收集台</h1>
+    <div class="meta">2026-12-28 · 自建信息收集工具 · Python 标准库</div>
+
+    <div class="lead">
+      一个跑在本机的网页版信息收集台：给它一个域名，它把子域名收全、判存活、分优先级，再把登录口盘点、路径爆破、JS 接口提取、接口未授权验证串成一条线。<strong>纯 Python 标准库，不用装任何依赖，双击 run.bat 就能用。</strong>
+    </div>
+
+    <h2>为什么自己做</h2>
+    <p>现成工具各管一段：crt.sh 只给域名，EHole 只给指纹，dirsearch 只给目录，URLFinder 只给链接。真正做一次信息收集，要在四五个窗口之间复制粘贴，结果还要自己拼表。所以把它做成一个页面，让「收集 → 判定 → 打点 → 验证 → 出报告」在一个流程里跑完。</p>
+    <p>另一个原因是<strong>误报</strong>：跳登录站会把整站算成 200 命中，占位页会把 300 多个子域全算成存活，随机 404 页会让目录爆破整屏假结果。这些坑不解决，扫得越多越乱，所以工具里一半的代码都在处理「什么不算命中」。</p>
+
+    <h2>一、四路子域名收集</h2>
+    <p>单一来源一定漏，四路取并集：</p>
+    <table>
+      <thead><tr><th>来源</th><th>能覆盖什么</th><th>耗时</th></tr></thead>
+      <tbody>
+        <tr><td>证书透明度 crt.sh</td><td>覆盖最广，能挖出不对外链接的内部站</td><td>20–60s</td></tr>
+        <tr><td>字典爆破</td><td>命名可猜的常规子域（只做 DNS 解析，不发 HTTP）</td><td>20–40s</td></tr>
+        <tr><td>URLFinder</td><td>页面里出现过的链接，受抓取范围限制</td><td>1–5min</td></tr>
+        <tr><td>本地清单</td><td>把 ZoomEye / FOFA 导出粘贴进来</td><td>秒级</td></tr>
+      </tbody>
+    </table>
+    <p>结果会按目标域名做<strong>严格过滤</strong>：只保留 <code>*.目标域名</code>，第三方外链、同前缀的相似域名一律丢弃，避免收着收着收到别人家。</p>
+
+    <h2>二、存活判定与优先级</h2>
+    <p>对每个子域探 https / http 两种协议（前者失败自动回退），只请求根路径，频率很低。判定不止看 200：<strong>401 / 403 / 412 也算存活</strong>，因为「有防护」本身就说明这里有东西。</p>
+    <table>
+      <thead><tr><th>标记</th><th>含义</th><th>下一步做什么</th></tr></thead>
+      <tbody>
+        <tr><td>P0</td><td>业务系统且走独立登录</td><td>优先抓登录包、看接口鉴权</td></tr>
+        <tr><td>P1</td><td>业务系统但走统一认证</td><td>只测白名单路径 <code>/api/</code>、<code>/download/</code></td></tr>
+        <tr><td>P2</td><td>部门 / 学院站</td><td>抽一个代表站测同款站群后台</td></tr>
+        <tr><td>P3</td><td>不可达</td><td>丢弃</td></tr>
+      </tbody>
+    </table>
+    <p>同时给出标签：<code>403存在</code>、<code>401鉴权</code>、<code>412拦截</code>、<code>跳统一认证</code>、<code>本地登录框</code>、<code>SPA空壳</code>。其中「本地登录框」价值最高——独立账号体系通常防护更松。</p>
+
+    <h2>三、登录口盘点</h2>
+    <p>解决一个很实际的困惑：一堆子域里，哪些是统一认证，哪些是各自独立的登录口。做一次并行探测，覆盖 44 条常见登录路径（正方教务、正方统一认证、Apereo CAS、金智、<code>/cas/login</code>、<code>/sso/login</code>、各类 <code>/admin/login</code>、泛微、致远……），端口可自定义，非标准端口（如 <code>:8443</code>）也能扫到。</p>
+    <p>分类按优先级：</p>
+    <ol>
+      <li>302 跳转目标含 <code>cas|authserver|zfca|sso|lyuap|ids|ticket</code> → <strong>SSO</strong></li>
+      <li>页面有密码框：指纹是认证类 → SSO，否则 → <strong>LOCAL</strong></li>
+      <li>页面出现「统一身份认证 / 单点登录」字样 → SSO</li>
+      <li>200 但是空壳（<code>id="app"</code>、<code>__nuxt__</code>）→ <strong>SPA</strong>，需浏览器渲染才能看到登录框</li>
+      <li>401 / 403 / 412 → <strong>BLOCKED</strong></li>
+    </ol>
+    <p>三类假命中专门做了过滤：301/302 会跟随一次落地，404/410/5xx 直接丢弃；每个 <code>主机:端口</code> 先请求随机路径建基线，与基线同页的丢掉；同一 (主机, 端口, 标题, 长度) 的重复路径再合并一次。</p>
+    <blockquote>
+      实测：gxnu/gxu 混合 56 台主机，修正前 211 条「登录口」全是无标题 301；修正后每台主机只留真实入口。像 <code>xuebao.gxnu.edu.cn</code> 这种「任意路径 301 到 main.psp、main.psp 返回 410」的废弃跳转，会被完全过滤。
+    </blockquote>
+
+    <h2>四、路径爆破</h2>
+    <p>爆破是「猜名字」，所以字典和管理方式决定了效率：</p>
+    <ul>
+      <li><strong>按框架自动推荐</strong>：先看目标探到什么框架，再按映射表挑字典。PHP/WordPress、织梦、ASP.NET、Tomcat、WebLogic、Spring/Shiro、Struts2、金智 EMAP、ApereoCAS、博达站群、泛微/致远、Nginx、Apache、Vue/React 各有对应组合；永远额外带上 <code>top7000</code> 兜底；30MB 级的大字典永不自动勾选。</li>
+      <li><strong>软 404 基线</strong>：每个目标先请求一个随机 12 位路径，记下状态码与长度；之后状态码相同且长度差 &lt; 60 字节的响应判为自定义 404 页丢弃，能过滤「永远返回 200」的站。</li>
+      <li><strong>跳登录修正</strong>：请求不跟随跳转，<code>Location</code> 命中 login/cas/sso/zfca 的一律不算命中；只补斜杠的 302 丢弃；长度与标题完全相同的命中自动合并。</li>
+      <li><strong>目录递归</strong>：命中目录后再爆一层（深度 1/2），每个目录单独建 404 基线，最多入队 30 个目录、全局请求封顶 5 万次。</li>
+      <li><strong>敏感命中分级</strong>：<code>.git</code>、<code>.env</code>、<code>.bak</code>、<code>WEB-INF</code>、<code>web.config</code>、<code>actuator</code>、备份与日志归「高危」，<code>admin</code>、<code>manage</code>、<code>upload</code>、<code>api</code> 归「关注」，结果行彩色标记，可一键只看高危。</li>
+      <li><strong>命中率记忆</strong>：每轮把「字典 → 请求数 / 命中数 / 次数」写进 <code>history.json</code>，字典按钮上显示「命中 N」，下次智能推荐时把历史命中过的字典自动补进推荐。</li>
+      <li><strong>代理</strong>：爆破参数里的「代理」填 <code>http://127.0.0.1:8080</code>，全部请求导入 Burp 观察，留空则直连。</li>
+    </ul>
+    <p>此外还有「手动目标直连」：不跑子域扫描也能直接在爆破面板粘贴域名，添加后立即做现场指纹（状态码、标题、技术栈、登录类型），指纹结果直接驱动字典推荐，指纹缓存 15 分钟。</p>
+
+    <h2>五、JS 接口提取</h2>
+    <p>目录爆破拿不到前端固定路由（<code>/prod-api/base/common/queryClassList</code> 这种字典里根本没有），必须从 JS 里读。批量、无登录态，只负责把线索捞出来：</p>
+    <ul>
+      <li><strong>接口</strong>：<code>/</code> 开头且命中 api/sys/service/rest/json/jwapp/xtgl/.do/.action/.ashx 的路径，带 <code>?</code> 时自动解析参数名</li>
+      <li><strong>完整 URL</strong>：跨域或带参数的绝对地址，常藏着新资产</li>
+      <li><strong>密钥线索</strong>：AK/SK、私钥、带账密的 jdbc/mongodb/redis 连接串、Bearer token</li>
+    </ul>
+    <p>几个容易漏的点也补上了：<code>&lt;script src=...</code> 不带引号的写法、webpack 的异步分包映射、Vite 的 <code>/assets/xxx.js</code> 与 <code>import("./chunk.js")</code>。更关键的是<strong>接口前缀探测</strong>——JS 里常常只有 <code>/app/messages</code>，真正可访问的是 <code>/prod-api/app/messages</code>，所以每站会依次试 空、<code>/prod-api</code>、<code>/api</code>、<code>/dev-api</code>、<code>/stage-api</code>、<code>/admin-api</code>、<code>/app-api</code>、<code>/open-api</code>、<code>/gateway</code>、<code>/api/v1</code>，以返回 JSON 而非前端外壳为准，提取结果自动补前缀。</p>
+
+    <h2>六、接口未授权验证</h2>
+    <p>光有接口列表没用，得知道哪个能直接访问。每接口发一次 GET、不跟随跳转，按响应判定：</p>
+    <table>
+      <thead><tr><th>判定</th><th>依据</th></tr></thead>
+      <tbody>
+        <tr><td>未授权可访问</td><td>200 且返回 JSON，且不含 <code>"code":401/403</code>、认证失败、未登录等字样</td></tr>
+        <tr><td>需认证</td><td>401，或 200 但响应体是 token 无效 / 未登录</td></tr>
+        <tr><td>方法不允许</td><td>405，接口存在，改 POST 再试</td></tr>
+        <tr><td>跳登录 / 登录页 / 拒绝访问 / 不存在 / 其他</td><td>按状态码与内容归类</td></tr>
+      </tbody>
+    </table>
+    <p>结果带「证据」列（响应前 240 字符），可导出 CSV 直接粘进报告。只做存在性与鉴权判定，不构造攻击参数、不批量拖数据。</p>
+
+    <h2>七、限速、抖动与 WAF 熔断</h2>
+    <p>登录口盘点一次就是「存活端口 × 44 条路径」，30 线程满速约 32 次/秒，几十秒就能撞上云 WAF 的 CC 规则，之后整批子域全部返回同一张拦截页，结果全部作废。所以默认开启两件事：</p>
+    <ul>
+      <li><strong>限速</strong>：<code>QPS=4</code> 表示全工具每秒最多 4 个请求，三个面板共用同一个令牌闸门；实际间隔在 <code>1/QPS × (1±25%)</code> 之间随机抖动，避免等间隔的规律请求。</li>
+      <li><strong>WAF 熔断</strong>：返回 403/412/429/503 且响应体命中「该请求可能包含危险内容｜已被拦截｜Access Denied｜频率限制｜Ray ID」时计一次，同一目标累计 6 次即停手并打 warn，保留已有结果。纯文本 <code>403 Forbidden</code> 是源站权限拒绝，不触发熔断。</li>
+    </ul>
+
+    <h2>八、结果与导出</h2>
+    <ul>
+      <li>子域表、登录口表、爆破表、接口表都可点表头排序，默认按 <code>200 → 401 → 403 → 301/302 → 412 → 5xx</code></li>
+      <li>登录口与接口表带「打开 ↗」，直接在新标签页人工复核</li>
+      <li>每个模块都能导出 CSV；「导出报告」生成 Markdown：概览、P0 目标表、独立登录入口、统一认证下游系统、爆破高危/关注线索、同 IP 多站——可直接粘进 SRC 提交或课程报告</li>
+      <li>状态栏显示 <code>已运行 1m 23s</code>，后端每 20 秒写一条心跳日志，用来区分「真的在跑」和「已经卡死」</li>
+    </ul>
+
+    <h2>实测几组数</h2>
+    <table>
+      <thead><tr><th>场景</th><th>结果</th></tr></thead>
+      <tbody>
+        <tr><td>xyh.gxmzu.edu.cn JS 提取</td><td>解析 15 个文件（含异步分包），提取 107 个接口；<code>/prod-api/base/common/*</code> 里 5 个未授权可访问</td></tr>
+        <tr><td>sxri.net 358 个子域</td><td>识别出 334 个占位页，预检存活从 354 降到 19，请求量 15576 → 836，耗时 65 分钟 → 332 秒，命中 3 条</td></tr>
+        <tr><td>本地 mock @QPS=3</td><td>44 条路径 14.6s（理论 14.3s）；mock WAF 页在熔断开启时 1 条 warn 即停，0 条误报入库</td></tr>
+      </tbody>
+    </table>
+
+    <h2>启动</h2>
+    <pre><code>解压后进入 SubScan 目录，双击 run.bat
+或执行：python app.py</code></pre>
+    <p>浏览器会自动打开 <code>http://127.0.0.1:8765/</code>。所有数据留在本机 <code>out/</code> 与 <code>history.json</code>，不上传任何服务器。</p>
+    <p>默认路径写死在 <code>app.py</code> 顶部的 <code>TOOL_ROOT</code>，指向 <code>E:\桌面\信息收集</code> 下的 URLFinder 与 EHole，换机器改这一行即可；字典根目录同理。</p>
+
+    <blockquote>
+      只对<strong>已授权</strong>的目标使用。字典爆破只做 DNS 解析、不产生 HTTP 请求；存活探测对每域名只请求一次根路径；工具本身不做口令尝试、不构造攻击参数。
+    </blockquote>
+
+    <section class="dl">
+      <div class="dl-title">📦 下载 SubScan 源码</div>
+      <a class="dl-btn" href="/downloads/subscan.rar" download>⬇ SubScan.rar · 50 KB</a>
+      <div class="dl-note">
+        包内含 <code>app.py</code>、<code>index.html</code>、<code>README.md</code>、<code>run.bat</code>、<code>wordlist.txt</code>。<br>
+        完整的信息收集工具包（含 URLFinder、EHole 与 190MB 字典）超出 GitHub 单文件上限，未随仓库发布，需要的话单独找我要。
+      </div>
+    </section>
+
+    <footer>© <span id="year"></span> olong的博客</footer>
+  </article>
+</main>
+
+<script>
+  var root = document.documentElement;
+  var themeBtn = document.getElementById('themeBtn');
+  var saved = localStorage.getItem('theme');
+  if (saved) root.setAttribute('data-theme', saved);
+  function syncTheme() {
+    themeBtn.textContent = root.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙';
+  }
+  syncTheme();
+  themeBtn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+    syncTheme();
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
