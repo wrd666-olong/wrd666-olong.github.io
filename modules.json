@@ -1,0 +1,18 @@
+{
+  "updated": "2026-12-28",
+  "modules": [
+    {
+      "id": "pentest",
+      "name": "渗透测试学习",
+      "icon": "🛡️",
+      "desc": "靶场实操、工具与抓包、信息收集、合规基础，按子类归档的全部学习笔记。",
+      "groups": [
+        { "title": "靶场练习", "files": ["pikachu靶场.html"] },
+        { "title": "工具与协议", "files": ["curl基础用法.html", "wireshark抓包测试.html"] },
+        { "title": "信息收集", "files": ["zoomeye被动扫描.docx"] },
+        { "title": "合规基础", "files": ["protect2.0.docx"] },
+        { "title": "博客说明", "files": ["hello-world.html"] }
+      ]
+    }
+  ]
+}
