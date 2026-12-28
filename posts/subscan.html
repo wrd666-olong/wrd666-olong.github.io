@@ -255,21 +255,32 @@
     </table>
 
     <h2>启动</h2>
-    <pre><code>解压后进入 SubScan 目录，双击 run.bat
-或执行：python app.py</code></pre>
-    <p>浏览器会自动打开 <code>http://127.0.0.1:8765/</code>。所有数据留在本机 <code>out/</code> 与 <code>history.json</code>，不上传任何服务器。</p>
-    <p>默认路径写死在 <code>app.py</code> 顶部的 <code>TOOL_ROOT</code>，指向 <code>E:\桌面\信息收集</code> 下的 URLFinder 与 EHole，换机器改这一行即可；字典根目录同理。</p>
+    <p>解压后不用改任何路径，直接双击 <code>run.bat</code>（或 <code>python app.py</code>），浏览器自动打开 <code>http://127.0.0.1:8765/</code>；端口被占用会自动往后顺延，不会启动失败。</p>
+    <p>包里自带依赖，所以换盘、换目录、换机器都能跑：</p>
+    <table>
+      <thead><tr><th>目录</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td><code>tools\urlfinder\</code></td><td>URLFinder（<code>url.exe</code> + 依赖文件），对应页面里的 URLFinder 来源</td></tr>
+        <tr><td><code>tools\ehole\</code></td><td>EHole 指纹识别（<code>EHole_windows_amd64.exe</code> + <code>finger.json</code> + <code>config.ini</code>）</td></tr>
+        <tr><td><code>wordlists\</code></td><td>路径爆破字典：目录路径字典、bruteforce-lists、asp/aspx/php/jsp 各一套</td></tr>
+        <tr><td><code>wordlist.txt</code></td><td>子域名爆破字典</td></tr>
+        <tr><td><code>config.json</code></td><td>可选配置，留空即用包内路径</td></tr>
+      </tbody>
+    </table>
+    <p>路径按「程序目录 → 包内 <code>tools/</code>、<code>wordlists/</code> → 老机器的绝对路径」顺序自动探测，所以本机如果还留着完整的百里字典（约 90MB），会一起列进路径爆破页，包内那一份依然可用。想手动指定就编辑 <code>config.json</code> 的 <code>tool_root</code> 与 <code>wordlist_root</code>。</p>
+    <p>唯一的环境要求是 Python 3.9 以上（安装时勾上 Add python.exe to PATH），<code>run.bat</code> 会先检查，缺了会直接提示下载地址。所有数据留在本机 <code>out/</code> 与 <code>history.json</code>，不上传任何服务器。</p>
 
     <blockquote>
       只对<strong>已授权</strong>的目标使用。字典爆破只做 DNS 解析、不产生 HTTP 请求；存活探测对每域名只请求一次根路径；工具本身不做口令尝试、不构造攻击参数。
     </blockquote>
 
     <section class="dl">
-      <div class="dl-title">📦 下载 SubScan 源码</div>
-      <a class="dl-btn" href="/downloads/subscan.rar" download>⬇ SubScan.rar · 50 KB</a>
+      <div class="dl-title">📦 下载 SubScan（解压即用）</div>
+      <a class="dl-btn" href="/downloads/subscan.rar" download>⬇ SubScan.rar · 7.2 MB</a>
       <div class="dl-note">
-        包内含 <code>app.py</code>、<code>index.html</code>、<code>README.md</code>、<code>run.bat</code>、<code>wordlist.txt</code>。<br>
-        完整的信息收集工具包（含 URLFinder、EHole 与 190MB 字典）超出 GitHub 单文件上限，未随仓库发布，需要的话单独找我要。
+        内含主程序、网页界面、README、<code>run.bat</code>、<code>config.json</code>、子域名字典、<code>tools\</code>（URLFinder + EHole）与 <code>wordlists\</code>（路径字典）。<br>
+        解压 → 双击 <code>run.bat</code> → 填域名 → 开扫，不需要再配任何路径。<br>
+        完整 190MB 原版工具包（含 Directories 30MB 全量字典等）超出 GitHub 单文件上限，没有随仓库发布。
       </div>
     </section>
 
