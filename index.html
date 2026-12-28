@@ -275,16 +275,39 @@
   .empty { color: var(--muted); font-size: .9rem; padding: 10px 0; }
 
   /* ---------- 学习模块 ---------- */
-  .module-card {
+  .section-sub { color: var(--muted); font-size: .86rem; margin: -8px 0 18px; }
+  .module-grid { display: grid; gap: 16px; }
+  .module-link {
+    display: block;
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 16px;
     padding: 20px;
-    box-shadow: 0 4px 14px rgba(59, 130, 246, .08);
-    margin-bottom: 20px;
+    text-decoration: none;
+    color: var(--fg);
+    box-shadow: 0 4px 14px rgba(59, 130, 246, .07);
+    transition: transform .25s, box-shadow .25s, border-color .25s;
   }
-  .module-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .module-link:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+    border-color: var(--accent);
+  }
+  .module-top { display: flex; align-items: center; gap: 12px; }
+  .module-icon {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 12px;
+    background: rgba(59, 130, 246, .12);
+    display: grid;
+    place-items: center;
+    font-size: 1.25rem;
+  }
+  .module-name { font-size: 1.12rem; font-weight: 800; }
+  .module-link:hover .module-name { color: var(--accent); }
   .module-badge {
+    margin-left: auto;
     background: linear-gradient(135deg, var(--accent), var(--accent2));
     color: #fff;
     font-size: .72rem;
@@ -292,50 +315,19 @@
     letter-spacing: 1px;
     border-radius: 999px;
     padding: 3px 10px;
+    flex: none;
   }
-  .module-name { font-size: 1.15rem; font-weight: 800; }
-  .module-desc { color: var(--muted); font-size: .86rem; margin-top: 8px; }
-  .module-desc b { color: var(--accent); font-size: .95rem; margin: 0 2px; }
-  .module-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .module-chips span {
+  .module-desc { color: var(--muted); font-size: .86rem; margin-top: 12px; }
+  .module-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+  .module-chip {
     font-size: .75rem;
     color: var(--accent);
     background: rgba(59, 130, 246, .1);
     border-radius: 999px;
     padding: 3px 12px;
   }
-
-  /* ---------- 分组 ---------- */
-  .post-group[hidden] { display: none; }
-  .group-title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: .9rem;
-    font-weight: 700;
-    color: var(--muted);
-    letter-spacing: 1px;
-    margin: 26px 0 12px;
-  }
-  .group-title:first-child { margin-top: 4px; }
-  .group-title::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: var(--border);
-  }
-  .group-count { font-size: .75rem; font-weight: 500; color: var(--muted); }
-  .module-tag {
-    display: inline-block;
-    background: rgba(56, 189, 248, .14);
-    color: var(--accent);
-    border-radius: 999px;
-    padding: 1px 10px;
-    font-size: .72rem;
-    font-weight: 600;
-    margin-left: 8px;
-    vertical-align: 2px;
-  }
+  .module-count { font-size: .78rem; color: var(--muted); margin-left: auto; }
+  .module-arrow { font-size: .82rem; font-weight: 700; color: var(--accent); margin-left: 12px; }
 
   /* 滚动出现 */
   .reveal { opacity: 0; transform: translateY(16px); transition: opacity .5s, transform .5s; }
@@ -421,30 +413,10 @@
     </section>
 
     <h2>学习模块</h2>
+    <p class="section-sub">按主题归档的学习笔记，点开模块查看该模块下的全部内容。</p>
 
-    <section class="module-card reveal" id="moduleCard">
-      <div class="module-head">
-        <span class="module-badge">模块 01</span>
-        <span class="module-name">渗透测试学习</span>
-      </div>
-      <p class="module-desc">
-        靶场实操、工具使用、信息收集到合规基础，共 <b id="moduleCount">0</b> 篇，按子类归类。
-      </p>
-      <div class="module-chips">
-        <span>靶场练习</span>
-        <span>工具与协议</span>
-        <span>信息收集</span>
-        <span>合规基础</span>
-        <span>博客说明</span>
-      </div>
-    </section>
-
-    <div class="search-wrap">
-      <input id="search" type="search" placeholder="搜索模块内文档名称…" aria-label="搜索文档">
-    </div>
-    <div id="postList"></div>
-    <div class="empty" id="loading">正在加载文档列表…</div>
-    <div class="empty" id="noResult" hidden>没有匹配的文档</div>
+    <div class="module-grid" id="moduleGrid"></div>
+    <div class="empty" id="moduleLoading">正在加载模块…</div>
   </div>
 </main>
 
@@ -557,211 +529,87 @@
   }
   observeReveals();
 
-  /* ---------- 搜索筛选 ---------- */
-  var searchInput = document.getElementById('search');
-  var noResult = document.getElementById('noResult');
-  function applyFilter() {
-    var q = searchInput.value.trim().toLowerCase();
-    var items = document.querySelectorAll('#postList li');
-    var visible = 0;
-    items.forEach(function (li) {
-      var match = !q || li.textContent.toLowerCase().indexOf(q) !== -1;
-      li.style.display = match ? '' : 'none';
-      if (match) visible++;
-    });
-    document.querySelectorAll('#postList .post-group').forEach(function (group) {
-      var shown = 0;
-      group.querySelectorAll('li').forEach(function (li) {
-        if (li.style.display !== 'none') shown++;
-      });
-      group.hidden = shown === 0;
-      var countEl = group.querySelector('.group-count');
-      if (countEl) countEl.textContent = shown + ' 篇';
-    });
-    noResult.hidden = !(items.length > 0 && visible === 0);
-  }
-  searchInput.addEventListener('input', applyFilter);
-
-  function updateCount() {
-    var total = document.querySelectorAll('#postList li').length;
-    document.getElementById('docCount').textContent = total;
-    var moduleCount = document.getElementById('moduleCount');
-    if (moduleCount) moduleCount.textContent = total;
-  }
-  updateCount();
-
-  /* ---------- 自动列出 posts/ 与 docs/ ---------- */
-  var REPO = /\.github\.io$/.test(host) ? user + '/' + host : 'wrd666-olong/wrd666-olong.github.io';
-  var BRANCH = 'main';
-  var DIRS = ['posts', 'docs'];
-  var ICONS = { html: '🌐', htm: '🌐', md: '📝', pdf: '📄', txt: '📃',
-                png: '🖼️', jpg: '🖼️', jpeg: '🖼️', gif: '🖼️', svg: '🖼️',
-                zip: '🗜️', json: '🧩', doc: '📘', docx: '📘', xls: '📊',
-                xlsx: '📊', ppt: '📽️', pptx: '📽️' };
-
-  /* ---------- 模块与分组 ---------- */
-  var MODULE_NAME = '渗透测试学习';
-  var GROUPS = [
-    { title: '靶场练习', files: ['pikachu靶场.html'] },
-    { title: '工具与协议', files: ['curl基础用法.html', 'wireshark抓包测试.html'] },
-    { title: '信息收集', files: ['zoomeye被动扫描.docx'] },
-    { title: '合规基础', files: ['protect2.0.docx'] },
-    { title: '博客说明', files: ['hello-world.html'] }
-  ];
-
-  function groupIndex(name) {
-    for (var i = 0; i < GROUPS.length; i++) {
-      if (GROUPS[i].files.indexOf(name) !== -1) return i;
-    }
-    return -1;
-  }
-
-  function linkFor(path, name) {
-    if (/\.html?$/i.test(name)) return './' + path;
-    return 'viewer.html?file=' + encodeURIComponent(path);
-  }
-
-  function sortDocs(list) {
-    return list.sort(function (a, b) {
-      if (a.date && b.date && a.date !== b.date) return b.date.localeCompare(a.date);
-      if (a.date && !b.date) return -1;
-      if (!a.date && b.date) return 1;
-      return a.name.localeCompare(b.name, 'zh');
-    });
-  }
-
-  function makeCard(f) {
-    var ext = (f.name.split('.').pop() || '').toLowerCase();
-    var li = document.createElement('li');
-    li.className = 'reveal';
-    var a = document.createElement('a');
-    a.className = 'post-title';
-    a.href = linkFor(f.path, f.name);
-    a.target = '_self';
-    a.textContent = (ICONS[ext] ? ICONS[ext] + ' ' : '') + f.name.replace(/\.[^.]+$/, '');
-    var mod = document.createElement('span');
-    mod.className = 'module-tag';
-    mod.textContent = MODULE_NAME;
-    var tag = document.createElement('span');
-    tag.className = 'tag';
-    tag.textContent = ext || f.dir;
-    var meta = document.createElement('div');
-    meta.className = 'post-meta';
-    meta.textContent = f.path;
-    li.appendChild(a);
-    li.appendChild(mod);
-    li.appendChild(tag);
-    li.appendChild(meta);
-    if (f.date) {
-      var time = document.createElement('time');
-      time.className = 'post-date';
-      time.dateTime = f.date;
-      time.textContent = f.date.slice(0, 10);
-      li.appendChild(time);
-    }
-    return li;
-  }
-
-  function renderDocs(files) {
-    var list = document.getElementById('postList');
-    list.innerHTML = '';
-    var buckets = GROUPS.map(function (g) { return { title: g.title, items: [] }; });
-    var extra = { title: '其他', items: [] };
-    files.forEach(function (f) {
-      var gi = groupIndex(f.name);
-      if (gi === -1) extra.items.push(f);
-      else buckets[gi].items.push(f);
-    });
-    var ordered = buckets;
-    if (extra.items.length) ordered = buckets.concat([extra]);
-    ordered.forEach(function (b) {
-      if (!b.items.length) return;
-      var section = document.createElement('section');
-      section.className = 'post-group';
-      var head = document.createElement('div');
-      head.className = 'group-title';
-      head.appendChild(document.createTextNode(b.title));
-      var count = document.createElement('span');
-      count.className = 'group-count';
-      count.textContent = b.items.length + ' 篇';
-      head.appendChild(count);
-      var ul = document.createElement('ul');
-      ul.className = 'post-list';
-      sortDocs(b.items).forEach(function (f) { ul.appendChild(makeCard(f)); });
-      section.appendChild(head);
-      section.appendChild(ul);
-      list.appendChild(section);
-    });
-    observeReveals();
-    updateCount();
-    applyFilter();
-  }
-
+  /* ---------- 模块列表 ---------- */
   function fetchJson(url) {
     return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   }
 
-  function commitDate(path) {
-    return fetch('https://api.github.com/repos/' + REPO + '/commits?path=' +
-                 encodeURIComponent(path) + '&per_page=1&t=' + Date.now())
-      .then(function (r) { return r.ok ? r.json() : []; })
-      .then(function (d) {
-        if (Array.isArray(d) && d[0] && d[0].commit) {
-          return d[0].commit.author.date || d[0].commit.committer.date;
-        }
-        return null;
-      })
-      .catch(function () { return null; });
+  function fileCount(m) {
+    var n = 0;
+    (m.groups || []).forEach(function (g) { n += (g.files || []).length; });
+    return n;
   }
 
-  (function loadDocs() {
-    var loading = document.getElementById('loading');
-    loading.hidden = false;
-    loading.textContent = '正在加载文档列表…';
-    loading.style.color = '';
+  function renderModules(list) {
+    var grid = document.getElementById('moduleGrid');
+    grid.innerHTML = '';
+    list.forEach(function (m, i) {
+      var card = document.createElement('a');
+      card.className = 'module-link reveal';
+      card.href = 'module.html?m=' + encodeURIComponent(m.id);
 
-    var pIndex = fetchJson('./index.json?t=' + Date.now());
-    var pApi = Promise.all(DIRS.map(function (dir) {
-      return fetchJson('https://api.github.com/repos/' + REPO + '/contents/' + dir +
-                       '?ref=' + BRANCH + '&t=' + Date.now());
-    }));
+      var top = document.createElement('div');
+      top.className = 'module-top';
+      var icon = document.createElement('span');
+      icon.className = 'module-icon';
+      icon.textContent = m.icon || '📚';
+      var name = document.createElement('span');
+      name.className = 'module-name';
+      name.textContent = m.name || '未命名模块';
+      var badge = document.createElement('span');
+      badge.className = 'module-badge';
+      badge.textContent = '模块 ' + ('0' + (i + 1)).slice(-2);
+      top.appendChild(icon);
+      top.appendChild(name);
+      top.appendChild(badge);
 
-    Promise.all([pIndex, pApi]).then(function (res) {
-      var manifest = (res[0] && Array.isArray(res[0].files)) ? res[0].files : [];
-      var apiRes = res[1] || [];
-      var dateMap = {};
-      manifest.forEach(function (f) { dateMap[f.path] = f.date; });
+      var desc = document.createElement('div');
+      desc.className = 'module-desc';
+      desc.textContent = m.desc || '';
 
-      var files = [];
-      var apiOK = apiRes.some(function (a) { return Array.isArray(a); });
-      if (apiOK) {
-        apiRes.forEach(function (data, i) {
-          if (!Array.isArray(data)) return;
-          data.forEach(function (f) {
-            if (f.type !== 'file' || f.name.charAt(0) === '.') return;
-            files.push({ name: f.name, path: f.path, dir: DIRS[i], date: dateMap[f.path] || null });
-          });
-        });
-      } else {
-        files = manifest.map(function (f) {
-          return { name: f.name, path: f.path, dir: f.dir, date: f.date };
-        });
-      }
+      var foot = document.createElement('div');
+      foot.className = 'module-foot';
+      (m.groups || []).forEach(function (g) {
+        var chip = document.createElement('span');
+        chip.className = 'module-chip';
+        chip.textContent = g.title;
+        foot.appendChild(chip);
+      });
+      var count = document.createElement('span');
+      count.className = 'module-count';
+      count.textContent = fileCount(m) + ' 篇';
+      var arrow = document.createElement('span');
+      arrow.className = 'module-arrow';
+      arrow.textContent = '进入模块 →';
+      foot.appendChild(count);
+      foot.appendChild(arrow);
 
-      if (!files.length) {
-        loading.textContent = '目录里还没有文件';
+      card.appendChild(top);
+      card.appendChild(desc);
+      card.appendChild(foot);
+      grid.appendChild(card);
+    });
+
+    var total = 0;
+    list.forEach(function (m) { total += fileCount(m); });
+    document.getElementById('docCount').textContent = total;
+    observeReveals();
+  }
+
+  (function loadModules() {
+    var loading = document.getElementById('moduleLoading');
+    fetchJson('./modules.json?t=' + Date.now()).then(function (data) {
+      var list = (data && Array.isArray(data.modules)) ? data.modules : [];
+      if (!list.length) {
+        loading.textContent = '还没有配置模块，请在 modules.json 里添加。';
         return;
       }
-
-      var need = files.filter(function (f) { return !f.date; });
-      Promise.all(need.map(function (f) {
-        return commitDate(f.path).then(function (d) { if (d) f.date = d; });
-      })).then(function () {
-        loading.hidden = true;
-        renderDocs(files);
-      });
+      loading.hidden = true;
+      renderModules(list);
+    }).catch(function () {
+      loading.textContent = '模块加载失败，请检查 modules.json 是否存在。';
     });
-  })();
-</script>
+  })();</script>
 </body>
 </html>
+
