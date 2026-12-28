@@ -84,9 +84,25 @@
     border-radius: 14px; padding: 16px 18px; margin-bottom: 6px;
     font-size: .94rem;
   }
+  .shot { margin: 22px 0 6px; }
+  .shot img {
+    width: 100%; height: auto; display: block;
+    border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: 0 10px 26px rgba(59, 130, 246, .14);
+    cursor: zoom-in;
+  }
+  .shot figcaption {
+    color: var(--muted); font-size: .82rem; line-height: 1.7;
+    margin-top: 8px;
+  }
+  .shot img.zoom {
+    position: fixed; inset: 3vh 3vw; width: auto; max-width: 94vw;
+    max-height: 94vh; margin: auto; z-index: 99; cursor: zoom-out;
+    object-fit: contain; background: var(--bg);
+  }
+
   .dl {
-    margin-top: 40px; padding: 22px;
-    background: var(--card); border: 1px dashed var(--border);
+    margin-top: 40px; padding: 22px;    background: var(--card); border: 1px dashed var(--border);
     border-radius: 14px; text-align: center;
   }
   .dl-title { font-weight: 800; }
@@ -127,6 +143,11 @@
     <div class="lead">
       一个跑在本机的网页版信息收集台：给它一个域名，它把子域名收全、判存活、分优先级，再把登录口盘点、路径爆破、JS 接口提取、接口未授权验证串成一条线。<strong>纯 Python 标准库，不用装任何依赖，双击 run.bat 就能用。</strong>
     </div>
+
+    <figure class="shot">
+      <img src="assets/subscan-ui.png" alt="SubScan 工作台首页" loading="lazy">
+      <figcaption>工作台首页：顶部是目标输入与四路来源开关（crt.sh / 字典爆破 / URLFinder / EHole 指纹），左侧是总资产、存活、403·401、P0、P1、本地登录、统一认证的实时计数，右侧是运行日志。</figcaption>
+    </figure>
 
     <h2>为什么自己做</h2>
     <p>现成工具各管一段：crt.sh 只给域名，EHole 只给指纹，dirsearch 只给目录，URLFinder 只给链接。真正做一次信息收集，要在四五个窗口之间复制粘贴，结果还要自己拼表。所以把它做成一个页面，让「收集 → 判定 → 打点 → 验证 → 出报告」在一个流程里跑完。</p>
@@ -272,6 +293,12 @@
     syncTheme();
   });
   document.getElementById('year').textContent = new Date().getFullYear();
+
+  document.querySelectorAll('.shot img').forEach(function (img) {
+    img.addEventListener('click', function () {
+      img.classList.toggle('zoom');
+    });
+  });
 </script>
 </body>
 </html>
