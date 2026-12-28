@@ -4,6 +4,7 @@
     {
       "id": "pentest",
       "name": "渗透测试学习",
+      "badge": "学习模块",
       "icon": "🛡️",
       "desc": "靶场实操、工具与抓包、信息收集、合规基础，按子类归档的全部学习笔记。",
       "groups": [
@@ -13,6 +14,17 @@
         { "title": "合规基础", "files": ["protect2.0.docx"] },
         { "title": "博客说明", "files": ["hello-world.html"] }
       ]
+    },
+    {
+      "id": "tools",
+      "name": "工具",
+      "badge": "工具模块",
+      "icon": "🧰",
+      "desc": "自己写的小工具，从信息收集到结果分析，附源码下载和使用说明。",
+      "groups": [
+        { "title": "自建信息收集工具", "files": ["subscan.html"] }
+      ]
     }
   ]
 }
+
