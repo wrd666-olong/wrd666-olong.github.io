@@ -267,7 +267,7 @@
         <tr><td><code>config.json</code></td><td>可选配置，留空即用包内路径</td></tr>
       </tbody>
     </table>
-    <p>路径按「程序目录 → 包内 <code>tools/</code>、<code>wordlists/</code> → 老机器的绝对路径」顺序自动探测，所以本机如果还留着完整的百里字典（约 90MB），会一起列进路径爆破页，包内那一份依然可用。想手动指定就编辑 <code>config.json</code> 的 <code>tool_root</code> 与 <code>wordlist_root</code>。</p>
+    <p>路径按「程序目录 → 包内 <code>tools/</code>、<code>wordlists/</code> → 老机器的绝对路径」顺序自动探测，所以本机如果有完整的全量字典（约 90MB，例如放在 <code>信息收集\目录路径</code> 或程序目录同级），会一起列进路径爆破页，包内那一份依然可用。想手动指定就编辑 <code>config.json</code> 的 <code>tool_root</code> 与 <code>wordlist_root</code>。</p>
     <p>唯一的环境要求是 Python 3.9 以上（安装时勾上 Add python.exe to PATH），<code>run.bat</code> 会先检查，缺了会直接提示下载地址。所有数据留在本机 <code>out/</code> 与 <code>history.json</code>，不上传任何服务器。</p>
 
     <blockquote>
